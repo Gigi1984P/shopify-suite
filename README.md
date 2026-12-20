@@ -2,28 +2,31 @@
 
 Dashboard & Management für Shopify-Shops.
 
-## Tech Stack
-- **Next.js 15** (App Router)
-- **TypeScript**
-- **PostgreSQL** + Prisma ORM
-- **Tailwind CSS**
-- **Vercel Hosting**
-
-## Setup
+## 🚀 Schnellstart
 
 ```bash
 npm install
-npx prisma generate
-npx prisma migrate dev
+npx prisma db push
 npm run dev
 ```
 
-## Env-Variablen
+## 📖 Dokumentation
 
-Kopiere `.env.example` → `.env` und fülle aus.
+| Dokument | Beschreibung |
+|----------|-------------|
+| [docs/README.md](docs/README.md) | Übersicht & Schnellstart |
+| [docs/AUTH.md](docs/AUTH.md) | Authentifizierung (JWT) |
+| [docs/SHOPIFY_OAUTH.md](docs/SHOPIFY_OAUTH.md) | Shopify OAuth Setup |
+| [docs/DATABASE.md](docs/DATABASE.md) | Prisma Schema & DB |
+| [docs/API.md](docs/API.md) | API Endpunkte |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Deployment Guide |
+| [docs/ENV.md](docs/ENV.md) | Umgebungsvariablen |
 
-## Deploy
+## 🔗 Links
 
-```bash
-vercel
-```
+- **Production:** https://shopify-suite-kohl.vercel.app
+- **GitHub:** https://github.com/Gigi1984P/shopify-suite
+
+## Tech Stack
+
+Next.js 15, TypeScript, PostgreSQL, Prisma, Tailwind CSS, Vercel
