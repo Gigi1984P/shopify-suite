@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Shop {
+  id        String   @id @default(cuid())
+  shopifyId String   @unique @map("shopify_id")
+  domain    String   @unique
+  name      String?
+  email     String?
+  plan      String?
+  currency  String?
+  timezone  String?
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  products  Product[]
+  orders    Order[]
+  webhooks  Webhook[]
+
+  @@map("shops")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  shopId      String   @map("shop_id")
+  shopifyId   String   @unique @map("shopify_id")
+  title       String
+  description String?
+  price       Decimal  @default(0)
+  compareAt   Decimal? @map("compare_at_price")
+  sku         String?
+  barcode     String?
+  inventory   Int      @default(0)
+  status      String   @default("draft")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  shop        Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@map("products")
+}
+
+model Order {
+  id          String   @id @default(cuid())
+  shopId      String   @map("shop_id")
+  shopifyId   String   @unique @map("shopify_id")
+  orderNumber Int      @map("order_number")
+  email       String?
+  totalPrice  Decimal  @map("total_price")
+  currency    String
+  status      String   @default("pending")
+  fulfillment String?  @map("fulfillment_status")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  shop        Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@map("orders")
+}
+
+model Webhook {
+  id        String   @id @default(cuid())
+  shopId    String   @map("shop_id")
+  topic     String
+  address   String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@map("webhooks")
+}
