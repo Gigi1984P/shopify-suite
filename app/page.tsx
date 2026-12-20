@@ -1,4 +1,18 @@
-export default function HomePage() {
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { verifyToken } from "@/lib/auth";
+
+export default async function HomePage() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth-token")?.value;
+
+  if (token) {
+    const payload = await verifyToken(token);
+    if (payload) {
+      redirect("/dashboard");
+    }
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-8">
       <div className="max-w-xl text-center space-y-8">
@@ -20,6 +34,15 @@ export default function HomePage() {
           </div>
 
           <ShopInstallForm />
+
+          <div className="pt-4 border-t">
+            <p className="text-sm text-gray-500">
+              Bereits registriert?{" "}
+              <a href="/login" className="text-blue-600 hover:text-blue-700 font-medium">
+                Hier anmelden
+              </a>
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-3 gap-4 text-sm text-gray-500">
@@ -44,7 +67,7 @@ export default function HomePage() {
 function ShopInstallForm() {
   return (
     <form
-      action="/api/auth"
+      action="/api/shopify/install"
       method="GET"
       className="flex flex-col sm:flex-row gap-3"
     >

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getUserFromRequest } from "@/lib/auth";
 
 /**
  * Shopify OAuth Callback
- * GET /api/auth/callback?code=...&state=...&shop=...
+ * GET /api/shopify/callback?code=...&state=...&shop=...
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -31,11 +32,6 @@ export async function GET(request: Request) {
 
   if (!shop.endsWith(".myshopify.com")) {
     return NextResponse.json({ error: "Invalid shop" }, { status: 400 });
-  }
-
-  // Verify HMAC if present (simplified - full verification recommended)
-  if (hmac) {
-    // In production, verify HMAC signature
   }
 
   const apiKey = process.env.SHOPIFY_API_KEY;
@@ -81,8 +77,11 @@ export async function GET(request: Request) {
     shopInfo = shopData.shop;
   }
 
+  // Get current user
+  const user = await getUserFromRequest(request);
+
   // Upsert shop in database
-  const dbShop = await prisma.shop.upsert({
+  await prisma.shop.upsert({
     where: { domain: shop },
     create: {
       shopifyId: shopInfo?.id?.toString() || shop,
@@ -94,6 +93,7 @@ export async function GET(request: Request) {
       timezone: shopInfo?.iana_timezone || null,
       accessToken,
       isActive: true,
+      userId: user?.id || null,
     },
     update: {
       name: shopInfo?.name || undefined,
